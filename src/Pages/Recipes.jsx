@@ -52,7 +52,6 @@ const Recipes = () => {
     const filterOptions = [
         'All',
         'Chicken',
-        'Beef',
         'Seafood',
         'Dessert',
         'Vegetarian',

@@ -8,8 +8,8 @@ const Footer = () => {
         recipes: [
             { name: 'All Recipes', href: '/recipes' },
             { name: 'Chicken', href: '/recipes' },
-            { name: 'Beef', href: '/recipes' },
             { name: 'Desserts', href: '/recipes' },
+            { name: 'Vegetarian', href: '/recipes' },
             { name: 'Create Recipe', href: '/create' }
         ],
         company: [
@@ -17,7 +17,6 @@ const Footer = () => {
             { name: 'Recipes', href: '/recipes' },
             { name: 'Favorites', href: '/favorites' },
             { name: 'About Us', href: '/about' },
-            { name: 'Create Recipe', href: '/create' }
         ],
         social: [
             { name: 'Facebook', href: '#', icon: '📘' },
