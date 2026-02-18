@@ -5,6 +5,7 @@ import Home from '../Pages/Home'
 import Recipes from '../Pages/Recipes'
 import About from '../Pages/About'
 import Create from '../Pages/Create'
+import Favorites from '../Pages/Favorites'
 import RecipeDetail from '../Pages/RecipeDetail'
 
 const Mainroutes = () => {
@@ -13,6 +14,7 @@ const Mainroutes = () => {
             <Route path="/" element={<Home />} />
             <Route path="/recipes" element={<Recipes />} />
             <Route path="/recipes/details/:id" element={<RecipeDetail />} />
+            <Route path="/favorites" element={<Favorites />} />
             <Route path="/about" element={<About />} />
             <Route path="/create" element={<Create />} />
         </Routes>

@@ -7,25 +7,31 @@ const HeroSection = () => {
             <div className="max-w-7xl mx-auto">
                 <div className="grid lg:grid-cols-2 gap-12 items-center">
                     {/* Hero Content */}
-                    <div className="space-y-8">
+                    <div className="space-y-8 animate-fade-in">
                         <div className="space-y-4">
-                            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-emerald-800 leading-tight">
+                            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-emerald-800 leading-tight animate-slide-in-left">
                                 Discover Your
                                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-amber-600 block">
                                     Culinary Journey
                                 </span>
                             </h1>
-                            <p className="text-xl md:text-2xl text-emerald-600 leading-relaxed max-w-2xl">
+                            <p className="text-xl md:text-2xl text-emerald-600 leading-relaxed max-w-2xl animate-fade-in-delay">
                                 From quick weeknight dinners to elaborate weekend feasts, find the perfect recipe for every occasion and skill level.
                             </p>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row gap-4">
+                        <div className="flex flex-col sm:flex-row gap-4 animate-fade-in-up">
                             <Link
                                 to="/recipes"
                                 className="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white px-8 py-4 rounded-full text-lg font-semibold shadow-lg hover:shadow-xl transform hover:scale-[1.02] transition-all duration-300 text-center"
                             >
                                 Explore Recipes
+                            </Link>
+                            <Link
+                                to="/create"
+                                className="border-2 border-emerald-600 text-emerald-600 hover:bg-emerald-600 hover:text-white px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300 text-center transform hover:scale-[1.02]"
+                            >
+                                Create Recipe
                             </Link>
                         </div>
 

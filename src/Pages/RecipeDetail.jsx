@@ -1,40 +1,59 @@
-import React, { useContext, useState } from 'react'
+import React, { useContext, useState, useEffect } from 'react'
 import { recipeContext } from '../Context/RecipeContext'
 import { useParams, useNavigate, Link } from 'react-router-dom'
+import Footer from '../Components/Footer'
 
 const RecipeDetail = () => {
-    const { recipes, getDifficultyColor } = useContext(recipeContext);
+    const { recipes, getDifficultyColor, getRecipeDetails } = useContext(recipeContext)
     const params = useParams()
     const navigate = useNavigate()
+    const [recipe, setRecipe] = useState(null)
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState(null)
 
-    // Fix: Convert params.id to number to match recipe.id type
-    const recipe = recipes.find((r) => r.id === parseInt(params.id))
+    useEffect(() => {
+        const fetchRecipeDetails = async () => {
+            try {
+                setLoading(true)
+                setError(null)
 
-    // Mock ingredients and instructions since they're not in the current data structure
-    const mockIngredients = [
-        "2 cups all-purpose flour",
-        "1 cup sugar",
-        "1/2 cup butter",
-        "2 large eggs",
-        "1 tsp vanilla extract",
-        "1 tsp baking powder",
-        "1/2 tsp salt"
-    ]
+                // First try to find in current recipes list
+                const existingRecipe = recipes.find((r) => r.id === params.id || r.id === parseInt(params.id))
 
-    const mockInstructions = [
-        "Preheat your oven to 350°F (175°C).",
-        "In a large bowl, cream together butter and sugar until light and fluffy.",
-        "Beat in eggs one at a time, then add vanilla extract.",
-        "In a separate bowl, whisk together flour, baking powder, and salt.",
-        "Gradually mix the dry ingredients into the wet ingredients.",
-        "Pour the batter into a greased baking pan.",
-        "Bake for 25-30 minutes or until a toothpick inserted in center comes out clean.",
-        "Let cool completely before serving."
-    ]
+                if (existingRecipe) {
+                    setRecipe(existingRecipe)
+                } else {
+                    // If not found, fetch from API
+                    const apiRecipe = await getRecipeDetails(params.id)
+                    setRecipe(apiRecipe)
+                }
+            } catch (err) {
+                console.error('Error fetching recipe details:', err)
+                setError('Failed to load recipe details')
+            } finally {
+                setLoading(false)
+            }
+        }
 
+        fetchRecipeDetails()
+    }, [params.id, recipes, getRecipeDetails])
 
+    if (loading) {
+        return (
+            <>
+                <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-cream-100 flex items-center justify-center">
+                    <div className="text-center">
+                        <div className="w-16 h-16 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+                        <h2 className="text-2xl font-semibold text-emerald-800 mb-2">Loading Recipe...</h2>
+                        <p className="text-emerald-600">Please wait while we fetch the delicious details</p>
+                    </div>
+                </div>
+                <Footer />
+            </>
+        )
+    }
 
-    if (!recipe) {
+    if (error || !recipe) {
         return (
             <>
                 <div className="min-h-screen bg-gradient-to-br from-orange-50 via-amber-50 to-cream-100 flex items-center justify-center">
@@ -45,7 +64,7 @@ const RecipeDetail = () => {
                             </svg>
                         </div>
                         <h1 className="text-3xl font-bold text-emerald-800 mb-4">Recipe Not Found</h1>
-                        <p className="text-emerald-600 mb-8">The recipe you're looking for doesn't exist or may have been removed.</p>
+                        <p className="text-emerald-600 mb-8">{error || "The recipe you're looking for doesn't exist or may have been removed."}</p>
                         <Link
                             to="/recipes"
                             className="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white px-6 py-3 rounded-lg hover:from-emerald-700 hover:to-emerald-800 transition-all duration-300 transform hover:scale-105"
@@ -119,109 +138,129 @@ const RecipeDetail = () => {
 
                         {/* Recipe Content */}
                         <div className="p-8">
-                            {/* Action Buttons */}
-                            <div className="flex flex-wrap gap-4 mb-8">
-                                <button className="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white px-6 py-3 rounded-lg hover:from-emerald-700 hover:to-emerald-800 transition-all duration-300 transform hover:scale-105 flex items-center">
-                                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                                    </svg>
-                                    Edit Recipe
-                                </button>
-                                <button
-                                    className="bg-gradient-to-r from-red-500 to-red-600 text-white px-6 py-3 rounded-lg hover:from-red-600 hover:to-red-700 transition-all duration-300 transform hover:scale-105 flex items-center"
-                                >
-                                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                    </svg>
-                                    Delete Recipe
-                                </button>
-                                <button className="bg-white text-emerald-600 border-2 border-emerald-600 px-6 py-3 rounded-lg hover:bg-emerald-50 transition-all duration-300 flex items-center">
-                                    <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                                    </svg>
-                                    Save to Favorites
-                                </button>
-                            </div>
-
                             {/* Description */}
-                            <div className="mb-12">
+                            <div className="mb-8">
                                 <h2 className="text-2xl font-bold text-emerald-800 mb-4">Description</h2>
                                 <p className="text-lg text-emerald-700 leading-relaxed">
                                     {recipe.description}
                                 </p>
+                                {recipe.chef && (
+                                    <p className="mt-4 text-emerald-600">
+                                        <span className="font-semibold">Chef:</span> {recipe.chef}
+                                    </p>
+                                )}
                             </div>
 
                             {/* Two Column Layout */}
                             <div className="grid lg:grid-cols-2 gap-12">
                                 {/* Ingredients */}
-                                <div>
-                                    <h2 className="text-2xl font-bold text-emerald-800 mb-6 flex items-center">
-                                        <svg className="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                                        </svg>
-                                        Ingredients
-                                    </h2>
-                                    <ul className="space-y-3">
-                                        {mockIngredients.map((ingredient, index) => (
-                                            <li key={index} className="flex items-center bg-emerald-50 rounded-lg p-4 hover:bg-emerald-100 transition-colors">
-                                                <div className="w-6 h-6 bg-emerald-200 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-                                                    <span className="text-emerald-700 text-sm font-semibold">{index + 1}</span>
-                                                </div>
-                                                <span className="text-emerald-700">{ingredient}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
+                                {recipe.ingredients && recipe.ingredients.length > 0 && (
+                                    <div>
+                                        <h2 className="text-2xl font-bold text-emerald-800 mb-6 flex items-center">
+                                            <svg className="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                            </svg>
+                                            Ingredients
+                                        </h2>
+                                        <ul className="space-y-3">
+                                            {recipe.ingredients.map((ingredient, index) => (
+                                                <li key={index} className="flex items-center bg-emerald-50 rounded-lg p-4 hover:bg-emerald-100 transition-colors">
+                                                    <div className="w-6 h-6 bg-emerald-200 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                                        <span className="text-emerald-700 text-sm font-semibold">{index + 1}</span>
+                                                    </div>
+                                                    <span className="text-emerald-700">
+                                                        {ingredient.amount && <span className="font-medium">{ingredient.amount} </span>}
+                                                        {ingredient.name || ingredient}
+                                                    </span>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                )}
 
                                 {/* Instructions */}
-                                <div>
-                                    <h2 className="text-2xl font-bold text-emerald-800 mb-6 flex items-center">
-                                        <svg className="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                                        </svg>
-                                        Instructions
-                                    </h2>
-                                    <ol className="space-y-4">
-                                        {mockInstructions.map((instruction, index) => (
-                                            <li key={index} className="flex bg-orange-50 rounded-lg p-4 hover:bg-orange-100 transition-colors">
-                                                <div className="w-8 h-8 bg-orange-200 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
-                                                    <span className="text-orange-700 font-bold">{index + 1}</span>
-                                                </div>
-                                                <p className="text-orange-700 leading-relaxed">{instruction}</p>
-                                            </li>
-                                        ))}
-                                    </ol>
+                                {recipe.instructions && recipe.instructions.length > 0 && (
+                                    <div>
+                                        <h2 className="text-2xl font-bold text-emerald-800 mb-6 flex items-center">
+                                            <svg className="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                            </svg>
+                                            Instructions
+                                        </h2>
+                                        <ol className="space-y-4">
+                                            {recipe.instructions.map((instruction, index) => (
+                                                <li key={index} className="flex bg-orange-50 rounded-lg p-4 hover:bg-orange-100 transition-colors">
+                                                    <div className="w-8 h-8 bg-orange-200 rounded-full flex items-center justify-center mr-4 flex-shrink-0">
+                                                        <span className="text-orange-700 font-bold">{index + 1}</span>
+                                                    </div>
+                                                    <p className="text-orange-700 leading-relaxed">
+                                                        {instruction.step || instruction}
+                                                    </p>
+                                                </li>
+                                            ))}
+                                        </ol>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Additional Info */}
+                            <div className="mt-12 bg-gradient-to-r from-emerald-50 to-orange-50 rounded-2xl p-6">
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+                                    <div>
+                                        <div className="text-2xl font-bold text-emerald-600">{recipe.category || 'Main Course'}</div>
+                                        <div className="text-emerald-500">Category</div>
+                                    </div>
+                                    <div>
+                                        <div className="text-2xl font-bold text-emerald-600">{recipe.difficulty || 'Medium'}</div>
+                                        <div className="text-emerald-500">Difficulty</div>
+                                    </div>
+                                    <div>
+                                        <div className="text-2xl font-bold text-emerald-600">{recipe.time || 'N/A'}</div>
+                                        <div className="text-emerald-500">Cook Time</div>
+                                    </div>
+                                    <div>
+                                        <div className="text-2xl font-bold text-emerald-600">{recipe.rating || 'N/A'}</div>
+                                        <div className="text-emerald-500">Rating</div>
+                                    </div>
                                 </div>
                             </div>
 
-                            {/* Nutrition Info (Mock) */}
-                            <div className="mt-12 bg-gradient-to-r from-emerald-50 to-orange-50 rounded-2xl p-8">
-                                <h2 className="text-2xl font-bold text-emerald-800 mb-6">Nutrition Information</h2>
-                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
-                                    <div className="text-center">
-                                        <div className="text-3xl font-bold text-emerald-600">250</div>
-                                        <div className="text-emerald-500">Calories</div>
-                                    </div>
-                                    <div className="text-center">
-                                        <div className="text-3xl font-bold text-emerald-600">12g</div>
-                                        <div className="text-emerald-500">Protein</div>
-                                    </div>
-                                    <div className="text-center">
-                                        <div className="text-3xl font-bold text-emerald-600">30g</div>
-                                        <div className="text-emerald-500">Carbs</div>
-                                    </div>
-                                    <div className="text-center">
-                                        <div className="text-3xl font-bold text-emerald-600">8g</div>
-                                        <div className="text-emerald-500">Fat</div>
-                                    </div>
+                            {/* Additional Links */}
+                            {(recipe.youtubeUrl || recipe.sourceUrl) && (
+                                <div className="mt-8 flex flex-wrap gap-4">
+                                    {recipe.youtubeUrl && (
+                                        <a
+                                            href={recipe.youtubeUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="bg-red-600 text-white px-6 py-3 rounded-lg hover:bg-red-700 transition-colors flex items-center"
+                                        >
+                                            <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                                                <path d="M23.5 6.2c-.3-1.1-1.1-2-2.2-2.3C19.4 3.5 12 3.5 12 3.5s-7.4 0-9.3.4c-1.1.3-1.9 1.2-2.2 2.3C.1 8.1.1 12 .1 12s0 3.9.4 5.8c.3 1.1 1.1 2 2.2 2.3 1.9.4 9.3.4 9.3.4s7.4 0 9.3-.4c1.1-.3 1.9-1.2 2.2-2.3.4-1.9.4-5.8.4-5.8s0-3.9-.4-5.8zM9.5 15.6V8.4l6.2 3.6-6.2 3.6z" />
+                                            </svg>
+                                            Watch Video
+                                        </a>
+                                    )}
+                                    {recipe.sourceUrl && (
+                                        <a
+                                            href={recipe.sourceUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="bg-emerald-600 text-white px-6 py-3 rounded-lg hover:bg-emerald-700 transition-colors flex items-center"
+                                        >
+                                            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                            </svg>
+                                            View Source
+                                        </a>
+                                    )}
                                 </div>
-                            </div>
+                            )}
                         </div>
                     </div>
                 </div>
-
-
             </div>
+            <Footer />
         </>
     )
 }

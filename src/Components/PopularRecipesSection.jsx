@@ -1,37 +1,13 @@
-import React from 'react'
+import React, { useContext } from 'react'
 import { Link } from 'react-router-dom'
 import RecipeCard from './RecipeCard'
+import { recipeContext } from '../Context/RecipeContext'
 
 const PopularRecipesSection = () => {
-    const popularRecipes = [
-        {
-      id: 1,
-      title: "Fresh Garden Salad",
-      image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=300&fit=crop&auto=format",
-      time: "10 mins",
-      difficulty: "Easy",
-      rating: 4.4,
-      description: "Crisp and refreshing salad with seasonal vegetables."
-    },
-    {
-      id: 2,
-      title: "Chocolate Chip Cookies",
-      image: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=400&h=300&fit=crop&auto=format",
-      time: "45 mins",
-      difficulty: "Easy",
-      rating: 4.9,
-      description: "Soft, chewy cookies that are perfect for any occasion."
-    },
-    {
-      id: 3,
-      title: "Grilled Salmon",
-      image: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=400&h=300&fit=crop&auto=format",
-      time: "20 mins",
-      difficulty: "Medium",
-      rating: 4.7,
-      description: "Perfectly grilled salmon with herbs and lemon."
-    }
-    ]
+    const { recipes, loading, error } = useContext(recipeContext)
+
+    // Show first 3 recipes for the home page
+    const popularRecipes = recipes.slice(0, 3)
 
     return (
         <section className="py-20 px-4 sm:px-6 lg:px-8">
@@ -56,11 +32,24 @@ const PopularRecipesSection = () => {
                     </Link>
                 </div>
 
-                <div className="grid md:grid-cols-3 gap-8">
-                    {popularRecipes.map((recipe) => (
-                        <RecipeCard key={recipe.id} recipe={recipe}/>
-                    ))}
-                </div>
+                {loading ? (
+                    <div className="flex items-center justify-center py-12">
+                        <div className="w-12 h-12 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin"></div>
+                    </div>
+                ) : error ? (
+                    <div className="text-center py-12">
+                        <p className="text-red-600 mb-4">Failed to load popular recipes</p>
+                        <Link to="/recipes" className="text-emerald-600 hover:text-emerald-700">
+                            Browse All Recipes
+                        </Link>
+                    </div>
+                ) : (
+                    <div className="grid md:grid-cols-3 gap-8">
+                        {popularRecipes.map((recipe) => (
+                            <RecipeCard key={recipe.id} recipe={recipe} />
+                        ))}
+                    </div>
+                )}
             </div>
         </section>
     )

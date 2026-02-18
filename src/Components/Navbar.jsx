@@ -1,8 +1,10 @@
-import React, { useState } from 'react'
+import React, { useState, useContext } from 'react'
 import { NavLink } from 'react-router-dom'
+import { recipeContext } from '../Context/RecipeContext'
 
 const Navbar = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false)
+    const { favorites } = useContext(recipeContext)
 
     const toggleMenu = () => {
         setIsMenuOpen(!isMenuOpen)
@@ -11,8 +13,9 @@ const Navbar = () => {
     const navItems = [
         { name: 'Home', href: '/', ariaLabel: 'Navigate to Home page' },
         { name: 'Recipes', href: '/recipes', ariaLabel: 'Browse our recipe collection' },
+        { name: 'Favorites', href: '/favorites', ariaLabel: 'View your favorite recipes', badge: favorites.length },
         { name: 'About', href: '/about', ariaLabel: 'Learn more about RecipeNest' },
-        { name: 'Create Recipe', href: '/create', ariaLabel: 'Get in touch with us' }
+
     ]
 
     return (
@@ -24,7 +27,7 @@ const Navbar = () => {
                     {/* Brand Logo */}
                     <div className="flex items-center space-x-3">
                         <NavLink
-                            to="#home" className="flex items-center space-x-3 group" aria-label="RecipeNest home page">
+                            to="/" className="flex items-center space-x-3 group" aria-label="RecipeNest home page">
                             <div className="flex-shrink-0">
                                 <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-amber-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:shadow-lg transition-all duration-300 group-hover:scale-[1.02]">
                                     <svg className="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -46,33 +49,30 @@ const Navbar = () => {
                                 <li key={index}>
                                     <NavLink style={(e) => ({ color: e.isActive ? '#E3570C ' : '#065f46' })}
                                         to={item.href}
-                                        className="nav-link text-emerald-700 hover:text-orange-600 px-3 py-2 text-sm font-medium transition-colors duration-300 relative group"
+                                        className="nav-link text-emerald-700 hover:text-orange-600 px-3 py-2 text-sm font-medium transition-colors duration-300 relative group flex items-center"
                                         aria-label={item.ariaLabel}
                                     >
                                         <span className="relative hover:text-orange-600">{item.name}</span>
+                                        {item.badge > 0 && (
+                                            <span className="ml-2 bg-orange-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
+                                                {item.badge}
+                                            </span>
+                                        )}
                                     </NavLink>
                                 </li>
                             ))}
                         </ul>
                     </div>
 
-                    {/* Search Bar and CTA */}
-                    <div className="hidden lg:flex items-center space-x-4">
-                        <div className="relative">
-                            <input
-                                id="desktop-search"
-                                type="text"
-                                placeholder="Search recipes..."
-                                className="pl-6 pr-4 py-2 w-64 text-sm text-emerald-800 bg-white/70 backdrop-blur-sm border border-orange-200/50 rounded-full focus:ring-2 focus:ring-orange-300 focus:border-transparent transition-all duration-300 shadow-sm hover:shadow-md focus:outline-none"
-                                aria-describedby="search-description"
-                            />
-                        </div>
-                        <button
+                    {/* Create Recipe Button */}
+                    <div className="hidden lg:flex items-center">
+                        <NavLink
+                            to="/create"
                             className="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white px-6 py-2 rounded-full text-sm font-medium transition-all duration-300 shadow-lg hover:shadow-lg transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-orange-300 focus:ring-offset-2"
-                            aria-label="Get started with RecipeNest"
+                            aria-label="Create a new recipe"
                         >
-                            Get Started
-                        </button>
+                            Create Recipe
+                        </NavLink>
                     </div>
 
                     {/* Mobile menu button */}
@@ -104,34 +104,20 @@ const Navbar = () => {
                                 <li key={index}>
                                     <NavLink
                                         to={item.href}
-                                        className="text-emerald-700 hover:text-orange-600 block px-3 py-2 text-base font-medium transition-colors duration-300 relative group"
+                                        className="text-emerald-700 hover:text-orange-600 flex items-center justify-between px-3 py-2 text-base font-medium transition-colors duration-300 relative group"
                                         aria-label={item.ariaLabel}
                                         onClick={() => setIsMenuOpen(false)}
                                     >
                                         <span className="relative hover:text-orange-600">{item.name}</span>
-
+                                        {item.badge > 0 && (
+                                            <span className="bg-orange-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center animate-pulse">
+                                                {item.badge}
+                                            </span>
+                                        )}
                                     </NavLink>
                                 </li>
                             ))}
                         </ul>
-                        <div className="pt-4 pb-3 border-t border-orange-100/50">
-                            <div className="px-3 space-y-3">
-                                <div className="relative">
-                                    <input
-                                        id="mobile-search"
-                                        type="text"
-                                        placeholder="Search recipes..."
-                                        className="pl-10 pr-4 py-2 w-full text-sm text-emerald-800 bg-white/70 backdrop-blur-sm border border-orange-200/50 rounded-full focus:ring-2 focus:ring-orange-300 focus:border-transparent transition-all duration-300 shadow-sm focus:outline-none"
-                                    />
-                                </div>
-                                <button
-                                    className="w-full bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 shadow-lg hover:shadow-lg transform hover:scale-[1.01] focus:outline-none focus:ring-2 focus:ring-orange-300"
-                                    aria-label="Get started with RecipeNest"
-                                >
-                                    Get Started
-                                </button>
-                            </div>
-                        </div>
                     </div>
                 )}
             </nav>

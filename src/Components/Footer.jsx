@@ -7,15 +7,17 @@ const Footer = () => {
     const footerLinks = {
         recipes: [
             { name: 'All Recipes', href: '/recipes' },
-            { name: 'Popular', href: '/recipes?filter=popular' },
-            { name: 'Quick Meals', href: '/recipes?filter=quick' },
-            { name: 'Healthy Options', href: '/recipes?filter=healthy' }
+            { name: 'Chicken', href: '/recipes' },
+            { name: 'Beef', href: '/recipes' },
+            { name: 'Desserts', href: '/recipes' },
+            { name: 'Create Recipe', href: '/create' }
         ],
         company: [
+            { name: 'Home', href: '/' },
+            { name: 'Recipes', href: '/recipes' },
+            { name: 'Favorites', href: '/favorites' },
             { name: 'About Us', href: '/about' },
-            { name: 'Contact', href: '/contact' },
-            { name: 'Privacy Policy', href: '/privacy' },
-            { name: 'Terms of Service', href: '/terms' }
+            { name: 'Create Recipe', href: '/create' }
         ],
         social: [
             { name: 'Facebook', href: '#', icon: '📘' },
